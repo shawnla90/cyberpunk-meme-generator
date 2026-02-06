@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyberpunk Meme Generator</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="glitch" data-text="MEME GENERATOR">MEME GENERATOR</h1>
+            <p class="subtitle">[CYBERPUNK EDITION]</p>
+        </header>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="control-panel">
+                    <h2 class="panel-title">CONTROLS</h2>
+                    
+                    <div class="control-section">
+                        <h3 class="section-title">IMAGE SOURCE</h3>
+                        <div class="template-grid" id="templateGrid">
+                            <!-- Templates will be loaded dynamically -->
+                        </div>
+                        <label class="upload-btn">
+                            <input type="file" id="imageUpload" accept="image/*" hidden>
+                            <span class="btn-text">UPLOAD IMAGE</span>
+                        </label>
+                    </div>
+
+                    <div class="control-section">
+                        <h3 class="section-title">TEXT CONTROLS</h3>
+                        <div class="text-input-group">
+                            <label>Text Content:</label>
+                            <input type="text" id="textInput" placeholder="Enter meme text..." class="cyber-input">
+                        </div>
+                        <div class="text-input-group">
+                            <label>Font Size:</label>
+                            <input type="range" id="fontSize" min="20" max="120" value="48" class="slider">
+                            <span id="fontSizeValue">48px</span>
+                        </div>
+                        <div class="text-input-group">
+                            <label>Font Family:</label>
+                            <select id="fontFamily" class="cyber-select">
+                                <option value="Orbitron">Orbitron</option>
+                                <option value="Rajdhani">Rajdhani</option>
+                                <option value="Share Tech Mono">Share Tech Mono</option>
+                                <option value="Arial Black">Arial Black</option>
+                                <option value="Impact">Impact</option>
+                                <option value="Comic Sans MS">Comic Sans MS</option>
+                            </select>
+                        </div>
+                        <div class="text-input-group">
+                            <label>Font Color:</label>
+                            <div class="color-picker-group">
+                                <input type="color" id="fontColor" value="#00ffff" class="color-picker">
+                                <input type="text" id="fontColorHex" value="#00ffff" class="cyber-input hex-input">
+                            </div>
+                        </div>
+                        <div class="text-input-group">
+                            <label>Text Stroke:</label>
+                            <input type="range" id="textStroke" min="0" max="10" value="3" class="slider">
+                            <span id="textStrokeValue">3px</span>
+                        </div>
+                        <button id="addTextBtn" class="cyber-btn">ADD TEXT</button>
+                        <button id="clearTextBtn" class="cyber-btn secondary">CLEAR ALL</button>
+                    </div>
+
+                    <div class="control-section">
+                        <h3 class="section-title">EXPORT</h3>
+                        <button id="downloadBtn" class="cyber-btn download-btn">DOWNLOAD MEME</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="canvas-area">
+                <div class="canvas-container" id="canvasContainer">
+                    <canvas id="memeCanvas"></canvas>
+                    <div id="textOverlay" class="text-overlay"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
