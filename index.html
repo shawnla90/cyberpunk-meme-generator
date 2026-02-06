@@ -23,8 +23,21 @@
                     
                     <div class="control-section">
                         <h3 class="section-title">IMAGE SOURCE</h3>
-                        <div class="template-grid" id="templateGrid">
-                            <!-- Templates will be loaded dynamically -->
+                        <div class="text-input-group">
+                            <label>Select Template:</label>
+                            <div class="template-gallery-container">
+                                <button id="templateGalleryToggle" class="cyber-btn gallery-toggle">
+                                    <span id="templateGalleryLabel">CHOOSE TEMPLATE</span>
+                                    <span class="toggle-arrow">▼</span>
+                                </button>
+                                <div id="templateGallery" class="template-gallery">
+                                    <!-- Template thumbnails will be loaded dynamically -->
+                                </div>
+                                <div class="template-navigation" id="templateNavigation" style="display: none;">
+                                    <button id="prevTemplate" class="cyber-btn nav-btn">◀ PREV</button>
+                                    <button id="nextTemplate" class="cyber-btn nav-btn">NEXT ▶</button>
+                                </div>
+                            </div>
                         </div>
                         <label class="upload-btn">
                             <input type="file" id="imageUpload" accept="image/*" hidden>

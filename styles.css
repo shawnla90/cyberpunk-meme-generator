@@ -181,40 +181,7 @@ body::before {
     margin-bottom: 5px;
 }
 
-.template-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-    margin-bottom: 15px;
-}
-
-.template-item {
-    position: relative;
-    cursor: pointer;
-    border: 2px solid transparent;
-    border-radius: 4px;
-    overflow: hidden;
-    transition: all 0.3s ease;
-    aspect-ratio: 1;
-}
-
-.template-item:hover {
-    border-color: var(--neon-cyan);
-    box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
-    transform: scale(1.05);
-}
-
-.template-item.active {
-    border-color: var(--neon-pink);
-    box-shadow: 0 0 20px rgba(255, 0, 255, 0.7);
-}
-
-.template-item img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-}
+/* Template dropdown is styled via .cyber-select */
 
 .upload-btn {
     display: block;
@@ -326,6 +293,132 @@ body::before {
     outline: none;
     border-color: var(--neon-pink);
     box-shadow: 0 0 10px rgba(255, 0, 255, 0.5);
+}
+
+.template-gallery-container {
+    position: relative;
+    width: 100%;
+    z-index: 10;
+}
+
+.gallery-toggle {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 15px;
+}
+
+.gallery-toggle .toggle-arrow {
+    font-size: 0.8rem;
+    transition: transform 0.3s ease;
+}
+
+.template-gallery {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    right: 0;
+    background: var(--panel-bg);
+    border: 2px solid var(--neon-cyan);
+    border-radius: 4px;
+    padding: 10px;
+    max-height: 300px;
+    overflow-y: auto;
+    display: none;
+    grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+    gap: 8px;
+    z-index: 1001;
+    box-shadow: 
+        0 0 20px rgba(0, 255, 255, 0.3),
+        inset 0 0 20px rgba(0, 255, 255, 0.05);
+}
+
+.template-gallery::-webkit-scrollbar {
+    width: 8px;
+}
+
+.template-gallery::-webkit-scrollbar-track {
+    background: var(--darker-bg);
+    border-radius: 4px;
+}
+
+.template-gallery::-webkit-scrollbar-thumb {
+    background: var(--neon-cyan);
+    border-radius: 4px;
+    box-shadow: 0 0 5px rgba(0, 255, 255, 0.5);
+}
+
+.template-gallery::-webkit-scrollbar-thumb:hover {
+    background: var(--neon-pink);
+    box-shadow: 0 0 8px rgba(255, 0, 255, 0.6);
+}
+
+.template-navigation {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+    justify-content: center;
+}
+
+.template-navigation .nav-btn {
+    flex: 1;
+    padding: 8px 15px;
+    font-size: 0.85rem;
+}
+
+.template-gallery.open {
+    display: grid;
+}
+
+.template-thumbnail {
+    position: relative;
+    width: 50px;
+    height: 50px;
+    overflow: hidden;
+    border: 2px solid var(--neon-cyan);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: var(--darker-bg);
+    flex-shrink: 0;
+}
+
+.template-thumbnail:hover {
+    border-color: var(--neon-pink);
+    box-shadow: 0 0 10px rgba(255, 0, 255, 0.6);
+    transform: scale(1.1);
+}
+
+.template-thumbnail.selected {
+    border-color: var(--neon-green);
+    box-shadow: 0 0 15px rgba(0, 255, 0, 0.8);
+}
+
+.template-thumbnail img {
+    width: 50px !important;
+    height: 50px !important;
+    max-width: 50px !important;
+    max-height: 50px !important;
+    object-fit: cover;
+    display: block;
+}
+
+.template-thumbnail.error {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--neon-pink);
+    font-size: 0.8rem;
+    text-align: center;
+    padding: 10px;
+}
+
+.template-thumbnail.error::before {
+    content: '⚠';
+    display: block;
+    font-size: 1.5rem;
+    margin-bottom: 5px;
 }
 
 .color-picker-group {
@@ -450,12 +543,6 @@ body::before {
 .text-element-content {
     color: var(--neon-cyan);
     font-weight: 700;
-    text-shadow: 
-        2px 2px 0px #000,
-        -2px -2px 0px #000,
-        2px -2px 0px #000,
-        -2px 2px 0px #000,
-        0 0 10px currentColor;
     white-space: nowrap;
     pointer-events: none;
 }

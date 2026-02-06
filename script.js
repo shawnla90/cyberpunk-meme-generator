@@ -23,6 +23,8 @@ class MemeGenerator {
         this.selectedTextElement = null;
         this.isDragging = false;
         this.dragOffset = { x: 0, y: 0 };
+        this.templates = [];
+        this.currentTemplateIndex = -1;
         
         this.init();
     }
@@ -68,7 +70,14 @@ class MemeGenerator {
     }
 
     async loadTemplates() {
-        const templateGrid = document.getElementById('templateGrid');
+        const templateGallery = document.getElementById('templateGallery');
+        const templateGalleryToggle = document.getElementById('templateGalleryToggle');
+        const templateGalleryLabel = document.getElementById('templateGalleryLabel');
+        
+        if (!templateGallery || !templateGalleryToggle) {
+            console.error('Template gallery elements not found!');
+            return;
+        }
         
         // Try to load templates dynamically from API first (prevents Unicode space issues)
         let templates = await this.loadTemplatesFromAPI();
@@ -87,48 +96,119 @@ class MemeGenerator {
             console.warn('Using hardcoded template list. Consider using API endpoint.');
         }
 
+        // Clear existing thumbnails
+        templateGallery.innerHTML = '';
+
+        // Store templates for navigation
+        this.templates = templates;
+
+        // Create small 50x50px thumbnail images for each template
         templates.forEach((template, index) => {
-            const templateItem = document.createElement('div');
-            templateItem.className = 'template-item';
-            templateItem.dataset.template = template;
+            const thumbnailContainer = document.createElement('div');
+            thumbnailContainer.className = 'template-thumbnail';
+            thumbnailContainer.dataset.template = template;
+            thumbnailContainer.title = this.normalizeFilename(template).replace(/\.[^.]+$/, '');
             
             const img = document.createElement('img');
-            // No crossOrigin needed for same-origin requests (localhost)
-            // Properly encode the filename to handle spaces and Unicode characters
+            // Create a small 50x50px thumbnail
             img.src = this.getImageUrl(template);
             img.alt = `Template ${index + 1}`;
-            img.onerror = (e) => {
-                console.error(`Failed to load template thumbnail: ${template}`, e);
-                console.error(`Attempted URL: ${img.src}`);
-                console.warn('💡 Tip: Check if filename contains Unicode spaces. See docs/BUG_FIXES.md');
-                templateItem.style.display = 'none';
-            };
-            img.onload = () => {
-                console.log(`Successfully loaded template thumbnail: ${template}`);
+            img.loading = 'lazy';
+            // Force thumbnail size constraints
+            img.style.width = '50px';
+            img.style.height = '50px';
+            img.style.maxWidth = '50px';
+            img.style.maxHeight = '50px';
+            img.style.objectFit = 'cover';
+            
+            // Handle image load errors
+            img.onerror = () => {
+                console.error(`Failed to load thumbnail: ${template}`);
+                thumbnailContainer.classList.add('error');
             };
             
-            templateItem.appendChild(img);
-            templateItem.addEventListener('click', () => this.selectTemplate(template));
-            templateGrid.appendChild(templateItem);
+            thumbnailContainer.appendChild(img);
+            
+            // Add click handler
+            thumbnailContainer.addEventListener('click', () => {
+                this.selectTemplate(template);
+                templateGallery.classList.remove('open');
+                templateGalleryToggle.querySelector('.toggle-arrow').textContent = '▼';
+            });
+            
+            templateGallery.appendChild(thumbnailContainer);
         });
+
+        console.log(`Loaded ${templates.length} templates into gallery`);
+
+        // Setup navigation buttons
+        const templateNavigation = document.getElementById('templateNavigation');
+        const prevBtn = document.getElementById('prevTemplate');
+        const nextBtn = document.getElementById('nextTemplate');
+        
+        if (prevBtn && nextBtn && !prevBtn.dataset.listenerAdded) {
+            prevBtn.addEventListener('click', () => {
+                this.navigateTemplate('prev');
+            });
+            nextBtn.addEventListener('click', () => {
+                this.navigateTemplate('next');
+            });
+            prevBtn.dataset.listenerAdded = 'true';
+            nextBtn.dataset.listenerAdded = 'true';
+        }
+
+        // Toggle gallery open/close
+        if (!templateGalleryToggle.dataset.listenerAdded) {
+            templateGalleryToggle.addEventListener('click', (e) => {
+                e.stopPropagation();
+                templateGallery.classList.toggle('open');
+                const arrow = templateGalleryToggle.querySelector('.toggle-arrow');
+                arrow.textContent = templateGallery.classList.contains('open') ? '▲' : '▼';
+            });
+            
+            // Close gallery when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!templateGallery.contains(e.target) && !templateGalleryToggle.contains(e.target)) {
+                    templateGallery.classList.remove('open');
+                    templateGalleryToggle.querySelector('.toggle-arrow').textContent = '▼';
+                }
+            });
+            
+            templateGalleryToggle.dataset.listenerAdded = 'true';
+        }
     }
 
     selectTemplate(templateName) {
-        // Remove active class from all templates
-        document.querySelectorAll('.template-item').forEach(item => {
-            item.classList.remove('active');
-        });
-        
-        // Add active class to selected template
-        const selectedTemplate = document.querySelector(`[data-template="${templateName}"]`);
-        if (selectedTemplate) {
-            selectedTemplate.classList.add('active');
+        // Find the index of the selected template
+        const index = this.templates.indexOf(templateName);
+        if (index !== -1) {
+            this.currentTemplateIndex = index;
         }
+        
+        // Show navigation buttons when a template is selected
+        const templateNavigation = document.getElementById('templateNavigation');
+        if (templateNavigation && this.templates.length > 1) {
+            templateNavigation.style.display = 'flex';
+        }
+        
+        // Update gallery label
+        const templateGalleryLabel = document.getElementById('templateGalleryLabel');
+        if (templateGalleryLabel) {
+            const label = this.normalizeFilename(templateName).replace(/\.[^.]+$/, '');
+            templateGalleryLabel.textContent = label.length > 20 ? label.substring(0, 20) + '...' : label;
+        }
+        
+        // Update selected thumbnail visual state
+        document.querySelectorAll('.template-thumbnail').forEach(thumb => {
+            thumb.classList.remove('selected');
+            if (thumb.dataset.template === templateName) {
+                thumb.classList.add('selected');
+            }
+        });
 
+        // Only load full-size image when template is selected
         const img = new Image();
-        // No crossOrigin needed for same-origin requests (localhost)
-        // crossOrigin is only needed when loading from a different origin
-        // Properly encode the filename to handle spaces
+        // Properly encode the filename to handle spaces and Unicode characters
         img.src = this.getImageUrl(templateName);
         img.onload = () => {
             console.log(`Successfully loaded template: ${templateName}`);
@@ -139,6 +219,18 @@ class MemeGenerator {
             console.error(`Attempted URL: ${img.src}`);
             alert(`Failed to load image: ${templateName}\n\nPlease check:\n1. Server is running on http://localhost:8001\n2. File exists in assets/ folder\n3. Check browser console for details`);
         };
+    }
+
+    navigateTemplate(direction) {
+        if (this.templates.length === 0 || this.currentTemplateIndex === -1) return;
+        
+        if (direction === 'next') {
+            this.currentTemplateIndex = (this.currentTemplateIndex + 1) % this.templates.length;
+        } else if (direction === 'prev') {
+            this.currentTemplateIndex = (this.currentTemplateIndex - 1 + this.templates.length) % this.templates.length;
+        }
+        
+        this.selectTemplate(this.templates[this.currentTemplateIndex]);
     }
 
     loadImageToCanvas(img) {
@@ -181,9 +273,14 @@ class MemeGenerator {
                     const img = new Image();
                     img.onload = () => {
                         this.loadImageToCanvas(img);
-                        // Remove active class from templates
-                        document.querySelectorAll('.template-item').forEach(item => {
-                            item.classList.remove('active');
+                        // Reset the template gallery label since user uploaded a custom image
+                        const templateGalleryLabel = document.getElementById('templateGalleryLabel');
+                        if (templateGalleryLabel) {
+                            templateGalleryLabel.textContent = 'CHOOSE TEMPLATE';
+                        }
+                        // Remove selected state from thumbnails
+                        document.querySelectorAll('.template-thumbnail').forEach(thumb => {
+                            thumb.classList.remove('selected');
                         });
                     };
                     img.src = event.target.result;
@@ -336,14 +433,13 @@ class MemeGenerator {
         content.style.fontSize = textElement.fontSize + 'px';
         content.style.fontFamily = textElement.fontFamily;
         content.style.color = textElement.color;
-        content.style.webkitTextStroke = `${textElement.strokeWidth}px #000`;
-        content.style.textShadow = `
-            ${textElement.strokeWidth}px ${textElement.strokeWidth}px 0px #000,
-            -${textElement.strokeWidth}px -${textElement.strokeWidth}px 0px #000,
-            ${textElement.strokeWidth}px -${textElement.strokeWidth}px 0px #000,
-            -${textElement.strokeWidth}px ${textElement.strokeWidth}px 0px #000,
-            0 0 10px ${textElement.color}
-        `;
+        if (textElement.strokeWidth > 0) {
+            content.style.webkitTextStroke = `${textElement.strokeWidth}px #000`;
+            content.style.textShadow = `0 0 10px ${textElement.color}`;
+        } else {
+            content.style.webkitTextStroke = 'none';
+            content.style.textShadow = `0 0 10px ${textElement.color}`;
+        }
         
         div.appendChild(content);
         div.style.left = textElement.x + 'px';
@@ -449,14 +545,13 @@ class MemeGenerator {
             content.style.fontSize = textElement.fontSize + 'px';
             content.style.fontFamily = textElement.fontFamily;
             content.style.color = textElement.color;
-            content.style.webkitTextStroke = `${textElement.strokeWidth}px #000`;
-            content.style.textShadow = `
-                ${textElement.strokeWidth}px ${textElement.strokeWidth}px 0px #000,
-                -${textElement.strokeWidth}px -${textElement.strokeWidth}px 0px #000,
-                ${textElement.strokeWidth}px -${textElement.strokeWidth}px 0px #000,
-                -${textElement.strokeWidth}px ${textElement.strokeWidth}px 0px #000,
-                0 0 10px ${textElement.color}
-            `;
+            if (textElement.strokeWidth > 0) {
+                content.style.webkitTextStroke = `${textElement.strokeWidth}px #000`;
+                content.style.textShadow = `0 0 10px ${textElement.color}`;
+            } else {
+                content.style.webkitTextStroke = 'none';
+                content.style.textShadow = `0 0 10px ${textElement.color}`;
+            }
         }
         
         this.redrawCanvas();
@@ -489,13 +584,9 @@ class MemeGenerator {
         // Clear canvas
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
         
-        // Redraw image
+        // Redraw image only — text is displayed via the DOM overlay layer
+        // Text is drawn on canvas only during export (see downloadMeme)
         this.ctx.drawImage(this.currentImage, 0, 0, this.canvas.width, this.canvas.height);
-        
-        // Redraw all text elements
-        this.textElements.forEach(textElement => {
-            this.drawTextOnCanvas(textElement);
-        });
     }
 
     drawTextOnCanvas(textElement) {
